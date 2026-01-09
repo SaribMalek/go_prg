@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>User Management</h1>
+            <p class="subtitle">Efficiently manage your users with style.</p>
+        </header>
+
+        <!-- Create User Form -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">{{if .EditMode}}Edit User{{else}}Add New User{{end}}</h2>
+            <form action="{{if .EditMode}}/update{{else}}/create{{end}}" method="POST">
+                {{if .EditMode}}<input type="hidden" name="id" value="{{.UserToEdit.ID}}">{{end}}
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter full name" required value="{{if .EditMode}}{{.UserToEdit.Name}}{{end}}">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter email address" required value="{{if .EditMode}}{{.UserToEdit.Email}}{{end}}">
+                </div>
+                <button type="submit" class="btn">{{if .EditMode}}Update User{{else}}Create User{{end}}</button>
+                {{if .EditMode}}<a href="/" class="btn" style="background: var(--card-bg); margin-left:10px;">Cancel</a>{{end}}
+            </form>
+        </div>
+
+        <!-- User List -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Registered Users</h2>
+                <button onclick="window.print()" class="btn" style="background: linear-gradient(135deg, #10b981, #059669);">Print List</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{range .Users}}
+                        <tr>
+                            <td>#{{.ID}}</td>
+                            <td>{{.Name}}</td>
+                            <td>{{.Email}}</td>
+                            <td class="action-buttons">
+                                <a href="/edit?id={{.ID}}" class="btn btn-edit">Edit</a>
+                                <form action="/delete" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                                    <input type="hidden" name="id" value="{{.ID}}">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted);">No users found. Start by adding one!</td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
